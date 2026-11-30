@@ -64,6 +64,7 @@ def apply_signal_flow_style() -> None:
             box-shadow: 0 14px 30px rgba(0, 0, 0, 0.22);
         }
         [data-testid="stMetricValue"] { letter-spacing: -0.035em; }
+        [data-testid="stMetricLabel"] { color: #B8C4E0; font-weight: 600; }
         [data-testid="stButton"] > button,
         [data-testid="stDownloadButton"] > button {
             transition: transform 140ms ease, box-shadow 140ms ease, background 140ms ease;
@@ -75,12 +76,22 @@ def apply_signal_flow_style() -> None:
         }
         [data-testid="stButton"] > button[kind="primary"] { animation: signal-pulse 2.8s ease-in-out infinite; }
         [data-testid="stAlert"] { border-radius: 12px; }
-        [data-testid="stDataFrame"], [data-testid="stVegaLiteChart"], [data-testid="stPydeckChart"] {
+        [data-testid="stStatusWidget"], [data-testid="stSpinner"] { color: #9CB6FF; }
+        [data-testid="stDataFrame"], [data-testid="stPydeckChart"] {
             border: 1px solid #26324C;
             border-radius: 14px;
             overflow: hidden;
             background: rgba(18, 26, 45, 0.52);
         }
+        [data-testid="stVegaLiteChart"] {
+            border: 1px solid #26324C;
+            border-radius: 14px;
+            overflow: visible;
+            background: rgba(18, 26, 45, 0.52);
+            padding: 0.7rem 0.85rem 0.45rem;
+            box-sizing: border-box;
+        }
+        [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] { min-width: 0; }
         [data-testid="stMarkdownContainer"] h1 {
             letter-spacing: -0.045em;
             margin-bottom: 0.1rem;
@@ -105,19 +116,14 @@ def apply_signal_flow_style() -> None:
             background: linear-gradient(105deg, rgba(31, 49, 88, 0.72), rgba(18, 26, 45, 0.45));
         }
         .signal-header p { margin: 0.25rem 0 0; color: #B8C4E0; }
-        .signal-badge {
-            white-space: nowrap;
-            border: 1px solid rgba(45, 212, 191, 0.48);
-            color: #7FEBDD;
-            background: rgba(45, 212, 191, 0.10);
-            border-radius: 999px;
-            padding: 0.42rem 0.72rem;
-            font-size: 0.82rem;
-            font-weight: 650;
-        }
         @media (max-width: 900px) {
             .signal-header { align-items: flex-start; flex-direction: column; }
             [data-testid="stMetric"] { min-height: 104px; }
+            [data-testid="stMainBlockContainer"] { padding-left: 1rem; padding-right: 1rem; }
+        }
+        @media (max-width: 640px) {
+            .signal-header { padding: 1rem; }
+            [data-testid="stSidebar"] { min-width: min(84vw, 21rem); }
         }
         </style>
         """,
@@ -137,7 +143,7 @@ DASHBOARD_COLUMNS = [
 ]
 
 
-@st.cache_data(show_spinner="Loading prepared logistics data...")
+@st.cache_data(show_spinner="Loading validated logistics dataset...", max_entries=2)
 def load_data(path: str) -> pd.DataFrame:
     data = pd.read_csv(path, usecols=DASHBOARD_COLUMNS)
     # Recalculate these flags from the core business rule rather than trusting
@@ -220,11 +226,31 @@ def render_overview(data: pd.DataFrame) -> None:
     st.subheader("Delivery performance overview")
     kpis = calculate_kpis(data)
     metric_columns = st.columns(5)
-    metric_columns[0].metric("Shipments", f"{kpis['total_shipments']:,}")
-    metric_columns[1].metric("On-time or early", percent_format(kpis["on_time_delivery_rate"]))
-    metric_columns[2].metric("Calculated delayed rate", percent_format(kpis["late_delivery_rate"]))
-    metric_columns[3].metric("Average delay gap", f"{kpis['average_delivery_delay_days']:.2f} days")
-    metric_columns[4].metric("Source late-risk ratio", percent_format(kpis["late_delivery_risk_ratio"]))
+    metric_columns[0].metric(
+        "Shipments", f"{kpis['total_shipments']:,}",
+        help="The number of valid shipment records in the current filtered selection.",
+        icon=":material/local_shipping:", border=True, height="stretch",
+    )
+    metric_columns[1].metric(
+        "On-time or early", percent_format(kpis["on_time_delivery_rate"]),
+        help="Percentage where actual shipping days were equal to or lower than scheduled shipping days.",
+        icon=":material/task_alt:", border=True, height="stretch",
+    )
+    metric_columns[2].metric(
+        "Calculated delayed rate", percent_format(kpis["late_delivery_rate"]),
+        help="Percentage where actual shipping days exceeded scheduled shipping days: actual days minus scheduled days > 0.",
+        icon=":material/warning:", border=True, height="stretch",
+    )
+    metric_columns[3].metric(
+        "Average delay gap", f"{kpis['average_delivery_delay_days']:.2f} days",
+        help="Mean of actual shipping days minus scheduled shipping days. Positive means later; negative means earlier.",
+        icon=":material/schedule:", border=True, height="stretch",
+    )
+    metric_columns[4].metric(
+        "Source late-risk ratio", percent_format(kpis["late_delivery_risk_ratio"]),
+        help="Percentage with Late_delivery_risk = 1 in the supplied CSV. This source flag differs from the calculated delayed rate.",
+        icon=":material/flag:", border=True, height="stretch",
+    )
 
     st.caption(
         "Calculated delay uses actual minus scheduled shipping days. The source late-risk flag is shown separately because it uses a different definition."
@@ -244,7 +270,10 @@ def render_overview(data: pd.DataFrame) -> None:
                 color=alt.Color("delivery_category:N", scale=alt.Scale(domain=list(CATEGORY_COLORS), range=list(CATEGORY_COLORS.values())), legend=None),
                 tooltip=["delivery_category:N", alt.Tooltip("shipments:Q", format=",")],
             )
-            .properties(title="Delivery classification")
+            .properties(
+                title=alt.TitleParams(text="Delivery classification", anchor="start", offset=12),
+                padding={"left": 8, "right": 26, "top": 16, "bottom": 8},
+            )
         )
         st.altair_chart(category_chart, width="stretch")
     with right:
@@ -257,7 +286,10 @@ def render_overview(data: pd.DataFrame) -> None:
                 color=alt.Color("Delivery Status:N", legend=alt.Legend(title="Delivery status")),
                 tooltip=["Delivery Status:N", alt.Tooltip("shipments:Q", format=",")],
             )
-            .properties(title="Source delivery status")
+            .properties(
+                title=alt.TitleParams(text="Source delivery status", anchor="start", offset=12),
+                padding={"left": 8, "right": 20, "top": 16, "bottom": 8},
+            )
         )
         st.altair_chart(status_chart, width="stretch")
 
@@ -494,9 +526,21 @@ def render_delay_prediction(data: pd.DataFrame) -> None:
         return
     model = load_delay_model(str(DATA_PATH))
     first, second, third = st.columns(3)
-    first.metric("Validation accuracy", f"{model.accuracy * 100:.1f}%")
-    second.metric("Validation ROC-AUC", f"{model.roc_auc:.3f}")
-    third.metric("Model target", "Delayed delivery")
+    first.metric(
+        "Validation accuracy", f"{model.accuracy * 100:.1f}%",
+        help="Share of held-out historical records classified correctly at the 0.50 threshold. It is not a future-delivery guarantee.",
+        border=True, height="stretch",
+    )
+    second.metric(
+        "Validation ROC-AUC", f"{model.roc_auc:.3f}",
+        help="How well the model ranks historically delayed shipments above non-delayed shipments. 0.50 is random ranking; 1.00 is perfect ranking.",
+        border=True, height="stretch",
+    )
+    third.metric(
+        "Model target", "Delayed delivery",
+        help="The historical outcome where actual shipping days exceeded scheduled shipping days.",
+        border=True, height="stretch",
+    )
 
     defaults = prediction_input_defaults(data)
     with st.form("delay_prediction_form"):
@@ -566,9 +610,8 @@ def main() -> None:
         <div class="signal-header">
           <div>
             <strong>Delivery signals for informed operations</strong>
-            <p>Filter the supplied historical shipment dataset to explore delivery performance, delay risk, shipping modes, and regional bottlenecks.</p>
+            <p>Use the filters to explore delivery performance, delay risk, shipping modes, and regional bottlenecks.</p>
           </div>
-          <div class="signal-badge">Historical dataset · 180,519 shipments</div>
         </div>
         """,
         unsafe_allow_html=True,
@@ -579,7 +622,8 @@ def main() -> None:
         st.code("python run_day1.py --source 'C:\\path\\to\\APL_Logistics.csv'")
         st.stop()
 
-    raw_data = load_data(str(DATA_PATH))
+    with st.spinner("Preparing your selected logistics view...", show_time=False):
+        raw_data = load_data(str(DATA_PATH))
     data, has_active_filter = apply_filters(raw_data)
     if not has_active_filter:
         st.info("Select at least one filter from the sidebar to load delivery statistics, charts, and recommendations.")

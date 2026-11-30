@@ -24,6 +24,106 @@ st.set_page_config(
     layout="wide",
 )
 
+
+def apply_signal_flow_style() -> None:
+    """Apply the reversible Signal & Flow visual layer without changing data logic."""
+    st.markdown(
+        """
+        <style>
+        @keyframes signal-rise {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes signal-pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(79, 124, 255, 0); }
+            50% { box-shadow: 0 0 0 7px rgba(79, 124, 255, 0.10); }
+        }
+        [data-testid="stAppViewContainer"] {
+            background:
+                radial-gradient(circle at 72% -8%, rgba(79, 124, 255, 0.16), transparent 28rem),
+                radial-gradient(circle at 100% 24%, rgba(139, 92, 246, 0.10), transparent 24rem),
+                #0B1020;
+        }
+        [data-testid="stSidebar"] { background: #0D1426; }
+        [data-testid="stSidebar"] [data-testid="stVerticalBlock"] > div { animation: signal-rise 360ms ease both; }
+        [data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] > div {
+            animation: signal-rise 420ms ease both;
+        }
+        [data-testid="stMetric"] {
+            background: linear-gradient(145deg, rgba(27, 40, 70, 0.92), rgba(18, 26, 45, 0.92));
+            border: 1px solid #2C3B5E;
+            border-top: 2px solid #4F7CFF;
+            border-radius: 14px;
+            padding: 1rem;
+            min-height: 128px;
+            transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+        }
+        [data-testid="stMetric"]:hover {
+            transform: translateY(-3px);
+            border-color: #668CFF;
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.22);
+        }
+        [data-testid="stMetricValue"] { letter-spacing: -0.035em; }
+        [data-testid="stButton"] > button,
+        [data-testid="stDownloadButton"] > button {
+            transition: transform 140ms ease, box-shadow 140ms ease, background 140ms ease;
+        }
+        [data-testid="stButton"] > button:hover,
+        [data-testid="stDownloadButton"] > button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(79, 124, 255, 0.22);
+        }
+        [data-testid="stButton"] > button[kind="primary"] { animation: signal-pulse 2.8s ease-in-out infinite; }
+        [data-testid="stAlert"] { border-radius: 12px; }
+        [data-testid="stDataFrame"], [data-testid="stVegaLiteChart"], [data-testid="stPydeckChart"] {
+            border: 1px solid #26324C;
+            border-radius: 14px;
+            overflow: hidden;
+            background: rgba(18, 26, 45, 0.52);
+        }
+        [data-testid="stMarkdownContainer"] h1 {
+            letter-spacing: -0.045em;
+            margin-bottom: 0.1rem;
+        }
+        .signal-kicker {
+            color: #9CB6FF;
+            font-size: 0.76rem;
+            font-weight: 700;
+            letter-spacing: 0.13em;
+            text-transform: uppercase;
+            margin-bottom: 0.35rem;
+        }
+        .signal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            margin: 0.35rem 0 1.5rem;
+            padding: 1.15rem 1.25rem;
+            border: 1px solid rgba(79, 124, 255, 0.28);
+            border-radius: 16px;
+            background: linear-gradient(105deg, rgba(31, 49, 88, 0.72), rgba(18, 26, 45, 0.45));
+        }
+        .signal-header p { margin: 0.25rem 0 0; color: #B8C4E0; }
+        .signal-badge {
+            white-space: nowrap;
+            border: 1px solid rgba(45, 212, 191, 0.48);
+            color: #7FEBDD;
+            background: rgba(45, 212, 191, 0.10);
+            border-radius: 999px;
+            padding: 0.42rem 0.72rem;
+            font-size: 0.82rem;
+            font-weight: 650;
+        }
+        @media (max-width: 900px) {
+            .signal-header { align-items: flex-start; flex-direction: column; }
+            [data-testid="stMetric"] { min-height: 104px; }
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
 DATA_PATH = Path("data/processed/cleaned_logistics.csv")
 DATABASE_PATH = Path("data/live/apl_logistics.db")
 CATEGORY_COLORS = {"Early": "#10B981", "On Time": "#2563EB", "Delayed": "#DC2626"}
@@ -68,9 +168,9 @@ def clear_filters() -> None:
 
 
 def apply_filters(data: pd.DataFrame) -> tuple[pd.DataFrame, bool]:
-    st.sidebar.header("Dashboard filters")
+    st.sidebar.header("Filter scope")
     st.sidebar.caption("All charts and KPIs update from these selections. Each lower filter shows only values available from the filters above it.")
-    st.sidebar.button("Clear all filters", on_click=clear_filters, use_container_width=True)
+    st.sidebar.button("Clear all filters", on_click=clear_filters, width="stretch", icon=":material/filter_alt_off:")
 
     filter_flow = [
         ("Shipping mode", "Shipping Mode", "shipping_mode_filter"),
@@ -102,7 +202,8 @@ def apply_filters(data: pd.DataFrame) -> tuple[pd.DataFrame, bool]:
                 data=export_data.to_csv(index=False).encode("utf-8"),
                 file_name="apl_logistics_filtered.csv",
                 mime="text/csv",
-                use_container_width=True,
+                width="stretch",
+                icon=":material/download:",
             )
         else:
             st.sidebar.caption("Select the checkbox to prepare a CSV download.")
@@ -408,7 +509,7 @@ def render_delay_prediction(data: pd.DataFrame) -> None:
         for index, column in enumerate(NUMERIC_COLUMNS):
             with numeric_columns[index % 3]:
                 input_values[column] = st.number_input(column, value=float(defaults[column]), key=f"prediction_number_{index}")
-        submitted = st.form_submit_button("Estimate delay risk", use_container_width=True)
+        submitted = st.form_submit_button("Estimate delay risk", width="stretch", icon=":material/analytics:")
     if submitted:
         probability = predict_delay_probability(model, input_values)
         severity = "High" if probability >= 0.70 else "Moderate" if probability >= 0.45 else "Lower"
@@ -425,7 +526,7 @@ def render_route_simulator(data: pd.DataFrame) -> None:
         origin_lon = st.number_input("Planning origin longitude", value=0.0, min_value=-180.0, max_value=180.0)
     with third:
         stop_count = st.slider("High-volume stops", min_value=3, max_value=15, value=8)
-    if st.button("Generate simulated visit plan", use_container_width=True):
+    if st.button("Generate simulated visit plan", width="stretch", icon=":material/route:"):
         plan = simulated_route_plan(data, origin_lat, origin_lon, stop_count)
         st.metric("Simulated route distance", f"{plan['cumulative_distance_km'].iloc[-1]:,.1f} km")
         st.dataframe(plan, width="stretch", hide_index=True)
@@ -441,7 +542,7 @@ def render_live_data_api() -> None:
         st.metric("API status", "Ready when uvicorn is running")
     st.code("python -m uvicorn api:app --reload", language="powershell")
     st.caption("Available endpoints: GET /health, GET /summary, and GET /shipments?limit=100. The local SQLite database is refreshed from the prepared CSV by an Admin.")
-    if st.button("Refresh local database from prepared CSV", use_container_width=True):
+    if st.button("Refresh local database from prepared CSV", width="stretch", icon=":material/database:"):
         rows = initialize_database(DATABASE_PATH, DATA_PATH)
         st.success(f"Local SQLite database refreshed with {rows:,} shipments.")
 
@@ -451,15 +552,27 @@ def render_user_access() -> None:
     st.sidebar.divider()
     st.sidebar.caption(f"Signed in as **{role}**")
     st.sidebar.caption("Viewer: overview. Analyst: prediction and simulator. Admin: database refresh.")
-    st.sidebar.button("Sign out", on_click=logout, use_container_width=True)
+    st.sidebar.button("Sign out", on_click=logout, width="stretch", icon=":material/logout:")
 
 
 def main() -> None:
+    apply_signal_flow_style()
     role = require_login()
     render_user_access()
-    st.title("APL Logistics: Delivery Performance Dashboard")
-    st.write("Operational analytics for delivery performance, delay risk, shipping modes, and regional bottlenecks.")
-    st.caption("Choose one or more sidebar filters to calculate the dashboard results for your selected scope.")
+    st.markdown('<div class="signal-kicker">Signal &amp; Flow · operational analytics</div>', unsafe_allow_html=True)
+    st.title("APL Logistics: Delivery Performance")
+    st.markdown(
+        """
+        <div class="signal-header">
+          <div>
+            <strong>Delivery signals for informed operations</strong>
+            <p>Filter the supplied historical shipment dataset to explore delivery performance, delay risk, shipping modes, and regional bottlenecks.</p>
+          </div>
+          <div class="signal-badge">Historical dataset · 180,519 shipments</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
     if not DATA_PATH.exists():
         st.error("Prepared data is missing. Run the Day 1 pipeline before starting the dashboard.")

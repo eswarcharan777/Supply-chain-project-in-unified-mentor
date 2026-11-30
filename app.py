@@ -77,12 +77,21 @@ def apply_signal_flow_style() -> None:
         [data-testid="stButton"] > button[kind="primary"] { animation: signal-pulse 2.8s ease-in-out infinite; }
         [data-testid="stAlert"] { border-radius: 12px; }
         [data-testid="stStatusWidget"], [data-testid="stSpinner"] { color: #9CB6FF; }
-        [data-testid="stDataFrame"], [data-testid="stVegaLiteChart"], [data-testid="stPydeckChart"] {
+        [data-testid="stDataFrame"], [data-testid="stPydeckChart"] {
             border: 1px solid #26324C;
             border-radius: 14px;
             overflow: hidden;
             background: rgba(18, 26, 45, 0.52);
         }
+        [data-testid="stVegaLiteChart"] {
+            border: 1px solid #26324C;
+            border-radius: 14px;
+            overflow: visible;
+            background: rgba(18, 26, 45, 0.52);
+            padding: 0.7rem 0.85rem 0.45rem;
+            box-sizing: border-box;
+        }
+        [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] { min-width: 0; }
         [data-testid="stMarkdownContainer"] h1 {
             letter-spacing: -0.045em;
             margin-bottom: 0.1rem;
@@ -107,16 +116,6 @@ def apply_signal_flow_style() -> None:
             background: linear-gradient(105deg, rgba(31, 49, 88, 0.72), rgba(18, 26, 45, 0.45));
         }
         .signal-header p { margin: 0.25rem 0 0; color: #B8C4E0; }
-        .signal-badge {
-            white-space: nowrap;
-            border: 1px solid rgba(45, 212, 191, 0.48);
-            color: #7FEBDD;
-            background: rgba(45, 212, 191, 0.10);
-            border-radius: 999px;
-            padding: 0.42rem 0.72rem;
-            font-size: 0.82rem;
-            font-weight: 650;
-        }
         @media (max-width: 900px) {
             .signal-header { align-items: flex-start; flex-direction: column; }
             [data-testid="stMetric"] { min-height: 104px; }
@@ -124,7 +123,6 @@ def apply_signal_flow_style() -> None:
         }
         @media (max-width: 640px) {
             .signal-header { padding: 1rem; }
-            .signal-badge { white-space: normal; }
             [data-testid="stSidebar"] { min-width: min(84vw, 21rem); }
         }
         </style>
@@ -272,7 +270,10 @@ def render_overview(data: pd.DataFrame) -> None:
                 color=alt.Color("delivery_category:N", scale=alt.Scale(domain=list(CATEGORY_COLORS), range=list(CATEGORY_COLORS.values())), legend=None),
                 tooltip=["delivery_category:N", alt.Tooltip("shipments:Q", format=",")],
             )
-            .properties(title="Delivery classification")
+            .properties(
+                title=alt.TitleParams(text="Delivery classification", anchor="start", offset=12),
+                padding={"left": 8, "right": 26, "top": 16, "bottom": 8},
+            )
         )
         st.altair_chart(category_chart, width="stretch")
     with right:
@@ -285,7 +286,10 @@ def render_overview(data: pd.DataFrame) -> None:
                 color=alt.Color("Delivery Status:N", legend=alt.Legend(title="Delivery status")),
                 tooltip=["Delivery Status:N", alt.Tooltip("shipments:Q", format=",")],
             )
-            .properties(title="Source delivery status")
+            .properties(
+                title=alt.TitleParams(text="Source delivery status", anchor="start", offset=12),
+                padding={"left": 8, "right": 20, "top": 16, "bottom": 8},
+            )
         )
         st.altair_chart(status_chart, width="stretch")
 
@@ -606,9 +610,8 @@ def main() -> None:
         <div class="signal-header">
           <div>
             <strong>Delivery signals for informed operations</strong>
-            <p>Filter the supplied historical shipment dataset to explore delivery performance, delay risk, shipping modes, and regional bottlenecks.</p>
+            <p>Use the filters to explore delivery performance, delay risk, shipping modes, and regional bottlenecks.</p>
           </div>
-          <div class="signal-badge">Historical dataset · 180,519 shipments</div>
         </div>
         """,
         unsafe_allow_html=True,

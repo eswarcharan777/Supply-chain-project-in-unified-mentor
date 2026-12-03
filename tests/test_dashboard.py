@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import os
 from pathlib import Path
 import unittest
 
@@ -17,9 +16,6 @@ class DashboardRenderTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         TMP_DIR.mkdir(exist_ok=True)
-        os.environ["TEMP"] = str(TMP_DIR)
-        os.environ["TMP"] = str(TMP_DIR)
-        os.environ["STREAMLIT_TEST_MODE"] = "1"
 
     def test_default_dashboard_waits_for_a_filter_selection(self) -> None:
         app = AppTest.from_file(str(PROJECT_ROOT / "app.py"))

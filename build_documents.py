@@ -182,7 +182,7 @@ def write_research_paper() -> Path:
         "Identify high-risk regions, markets, and customer segments.",
         "Deliver findings through an interactive Streamlit dashboard for non-technical stakeholders.",
         "Estimate historical delay risk using only fields available before delivery.",
-        "Provide controlled access and a local live-data API for operational use.",
+        "Provide public self-service dashboard access and a local live-data API for operational use.",
     ])
 
     add_heading(document, "3 Dataset and Preparation")
@@ -235,7 +235,7 @@ def write_research_paper() -> Path:
     document.add_paragraph(
         "The upgraded solution also includes a Logistic Regression delay-risk model. It uses scheduled shipping days, shipping mode, market, region, customer segment, category, discount rate, product price, and quantity; it deliberately excludes actual shipping days and final delivery status to avoid target leakage. On a held-out historical test set, the model achieved 69.8 percent accuracy and a ROC-AUC score of 0.740. The prediction is presented as a prioritization aid, not an automated decision or a guarantee of a future outcome.")
     document.add_paragraph(
-        "A route-planning simulator generates a nearest-neighbour visit order for high-volume customer locations. A local SQLite database and FastAPI service provide health, summary, and non-personal shipment endpoints. The dashboard applies Viewer, Analyst, and Admin roles: Analysts can export filtered data and use the prediction and planning tools; Admins can also refresh the local database.")
+        "A route-planning simulator generates a nearest-neighbour visit order for high-volume customer locations. A local SQLite database and FastAPI service provide health, summary, and non-personal shipment endpoints. The public dashboard provides filters, export, prediction, and planning tools without a sign-in requirement.")
 
     add_heading(document, "7 Recommendations")
     add_bullets(document, [
@@ -248,11 +248,11 @@ def write_research_paper() -> Path:
 
     add_heading(document, "8 Limitations and Deployment Scope")
     document.add_paragraph(
-        "The supplied CSV does not include an order or delivery date, so time-series trends and date-range filtering are outside the current scope. The route feature is a planning simulator because the dataset has no warehouse origin, road network, traffic, carrier cost, or service-time data. The local SQLite database, FastAPI service, and demonstration login are suitable for an internship prototype, not a public production deployment. Production use would require managed authentication, secret storage, HTTPS, backup policies, rate limiting, and a hosted database.")
+        "The supplied CSV does not include an order or delivery date, so time-series trends and date-range filtering are outside the current scope. The route feature is a planning simulator because the dataset has no warehouse origin, road network, traffic, carrier cost, or service-time data. The local SQLite database and FastAPI service are suitable for an internship prototype, not a public production deployment. Production use would require managed authentication where restricted access is needed, secret storage, HTTPS, backup policies, rate limiting, and a hosted database.")
 
     add_heading(document, "9 Conclusion")
     document.add_paragraph(
-        "This project converts a large shipment dataset into an operational decision tool. It establishes a verified baseline for delivery performance, identifies significant shipping-mode risk, and gives stakeholders a direct way to explore geographic and customer-related delay patterns. It now combines diagnostic analytics with a measured historical delay-risk model, controlled dashboard access, a local live-data API, and a clearly scoped route-planning simulator.")
+        "This project converts a large shipment dataset into an operational decision tool. It establishes a verified baseline for delivery performance, identifies significant shipping-mode risk, and gives stakeholders a direct way to explore geographic and customer-related delay patterns. It now combines diagnostic analytics with a measured historical delay-risk model, public dashboard access, a local live-data API, and a clearly scoped route-planning simulator.")
     path = OUTPUT_DIR / "APL_Logistics_Research_Paper.docx"
     document.save(path)
     return path
@@ -267,7 +267,7 @@ def write_executive_summary() -> Path:
         "Stakeholder briefing on historical delivery performance",
     )
     document.add_paragraph(
-        "The delivery-performance dashboard shows that delay exposure is material and concentrated in specific shipping modes. The immediate priority is to review service promises and operating conditions for First Class and Second Class shipments. The upgraded dashboard also provides historical delay-risk estimates, local live-data API support, controlled user roles, and a route-planning simulator for operational exploration.")
+        "The delivery-performance dashboard shows that delay exposure is material and concentrated in specific shipping modes. The immediate priority is to review service promises and operating conditions for First Class and Second Class shipments. The upgraded dashboard also provides historical delay-risk estimates, local live-data API support, public dashboard access, and a route-planning simulator for operational exploration.")
 
     add_heading(document, "What the analysis found")
     add_table(document, ["Headline measure", "Result", "What it means"], [
@@ -297,15 +297,13 @@ def write_executive_summary() -> Path:
     document.add_paragraph(
         "The Streamlit dashboard is ready for local use. It provides KPI cards, delay distributions, shipping-mode comparison, regional and geographic risk views, a priority matrix, filter controls, a filtered-data download, and a machine-learning delay-risk estimate. The model achieved 69.8 percent validation accuracy and 0.740 ROC-AUC on historical held-out data. It supports prioritization, not automatic decisions or a guarantee of future delivery outcomes.")
     add_bullets(document, [
-        "Viewer users can review the dashboard overview and operational metrics.",
-        "Analyst users can export filtered data and use delay prediction and route-planning tools.",
-        "Admin users can refresh the local SQLite database that supports the FastAPI health, summary, and shipment endpoints.",
+        "All visitors can use dashboard filters, review operational metrics, export filtered data, estimate historical delay risk, and use the route-planning simulator.",
         "The route-planning feature is a customer-coordinate simulator, not a real road, traffic, or carrier-cost optimizer.",
     ])
 
     add_heading(document, "Scope note")
     document.add_paragraph(
-        "The supplied data has no order or delivery date field, so the dashboard intentionally does not provide date-range filtering or time-trend analysis. The SQLite database, FastAPI service, and role login are local prototype components. A public deployment requires managed authentication, HTTPS, secret storage, backups, rate limits, and a hosted database.")
+        "The supplied data has no order or delivery date field, so the dashboard intentionally does not provide date-range filtering or time-trend analysis. The SQLite database and FastAPI service are local prototype components. A public deployment requires managed authentication where restricted access is needed, HTTPS, secret storage, backups, rate limits, and a hosted database.")
     path = OUTPUT_DIR / "APL_Logistics_Executive_Summary.docx"
     document.save(path)
     return path

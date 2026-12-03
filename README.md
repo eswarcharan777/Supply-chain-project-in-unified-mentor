@@ -18,7 +18,7 @@ Convert raw global supply-chain shipment records into operational decisions. The
 - Evidence-based operational recommendations and metric definitions
 - Historical machine-learning delay-risk prediction
 - Direct public dashboard access with no sign-in requirement
-- In-dashboard light and dark appearance selector
+- Native Streamlit System, Light, and Dark appearance options in the top-right app menu
 - Local SQLite live-data store and FastAPI integration endpoints
 - Clearly labeled customer-coordinate route-planning simulator
 

@@ -17,7 +17,7 @@ Convert raw global supply-chain shipment records into operational decisions. The
 - Filtered-data CSV export and decision-ready insights
 - Evidence-based operational recommendations and metric definitions
 - Historical machine-learning delay-risk prediction
-- Role-based dashboard access for Viewer, Analyst, and Admin users
+- Direct public dashboard access with no sign-in requirement
 - Local SQLite live-data store and FastAPI integration endpoints
 - Clearly labeled customer-coordinate route-planning simulator
 
@@ -56,7 +56,7 @@ APL_Logistics.csv
 ```text
 app.py                 # Streamlit dashboard
 api.py                 # FastAPI application
-src/                   # Data processing, metrics, authentication, ML, routing, and database modules
+src/                   # Data processing, metrics, ML, routing, and database modules
 data/processed/        # Cleaned dataset and analysis outputs
 tests/                 # Automated tests
 deliverables/          # Research paper and executive summary
@@ -101,13 +101,9 @@ streamlit run app.py
 - Final dashboard evidence is available in the [`screenshots/`](screenshots/) folder.
 - The project demo video will be added to the final submission package.
 
-## Access roles
+## Dashboard access
 
-The current authentication module is a **local demonstration** and must be replaced with managed identity before public deployment.
-
-- `viewer` / `viewer123` — dashboard overview only
-- `analyst` / `analyst123` — overview, filtered-data export, delay prediction, and planning simulator
-- `admin` / `admin123` — all Analyst access plus live-database refresh
+The deployed dashboard opens directly for users. All dashboard filters, analytics, CSV export, historical delay-risk estimation, and route-planning simulation are available without sign-in.
 
 ## Live database API
 
@@ -123,7 +119,7 @@ Available endpoints:
 - `GET /summary` — delivery summary from SQLite
 - `GET /shipments?limit=100&shipping_mode=Standard%20Class` — non-personal operational shipment fields
 
-The API currently has **no authentication of its own**. The dashboard's Viewer/Analyst/Admin roles do not protect these endpoints. Bind it to localhost only and add authentication before exposing it on a shared network.
+The API currently has **no authentication of its own**. Bind it to localhost only and add authentication before exposing it on a shared network.
 
 ## Upgrade scope and limitations
 
@@ -131,7 +127,6 @@ The API currently has **no authentication of its own**. The dashboard's Viewer/A
 - The route planner is a nearest-neighbour planning simulator based on customer coordinates. The supplied dataset does not include warehouse origins, road network, traffic, carrier-cost, or service-time data, so it is not a real navigation or cost-optimization engine.
 - SQLite and FastAPI are local development components. A production deployment needs managed authentication, secret storage, database backups, HTTPS, rate limiting, and an externally hosted database.
 - `data/processed/cleaned_logistics.csv` is a full-fidelity copy of the source and contains customer-identifying columns (`Customer Fname`, `Customer Lname`, `Customer Street`, `Customer Zipcode`, `Order Customer Id`). The dashboard never loads or exports those fields, but the file is committed to the repository. Remove it from version control and add it to `.gitignore` before publishing this repository.
-- `STREAMLIT_TEST_MODE=1` bypasses the login screen and grants Admin. Never set this environment variable on a deployed instance.
 
 ## Run verification tests
 

@@ -9,9 +9,7 @@ import pandas as pd
 import pydeck as pdk
 import streamlit as st
 
-from src.auth import current_role, has_role, logout, require_login
 from src.country_names import english_country_name
-from src.database import database_status, initialize_database
 from src.filtering import apply_selection, option_values, valid_selection
 from src.metrics import calculate_kpis, performance_by
 from src.prediction import CATEGORICAL_COLUMNS, NUMERIC_COLUMNS, prediction_input_defaults, predict_delay_probability, train_delay_model
@@ -197,24 +195,21 @@ def apply_filters(data: pd.DataFrame) -> tuple[pd.DataFrame, bool]:
         has_active_filter = has_active_filter or bool(selected)
         filtered = apply_selection(filtered, column, selected)
     st.sidebar.caption(f"Showing {len(filtered):,} of {len(data):,} shipments")
-    if has_role("Analyst", "Admin"):
-        prepare_export = st.sidebar.checkbox("Prepare filtered CSV download", key=EXPORT_KEY)
-        if prepare_export:
-            # Generate export data only on explicit request; generating a large
-            # CSV on every widget rerun was a major source of UI lag.
-            export_data = filtered.drop(columns=["Order Country English"], errors="ignore")
-            st.sidebar.download_button(
-                "Download filtered data (CSV)",
-                data=export_data.to_csv(index=False).encode("utf-8"),
-                file_name="apl_logistics_filtered.csv",
-                mime="text/csv",
-                width="stretch",
-                icon=":material/download:",
-            )
-        else:
-            st.sidebar.caption("Select the checkbox to prepare a CSV download.")
+    prepare_export = st.sidebar.checkbox("Prepare filtered CSV download", key=EXPORT_KEY)
+    if prepare_export:
+        # Generate export data only on explicit request; generating a large
+        # CSV on every widget rerun was a major source of UI lag.
+        export_data = filtered.drop(columns=["Order Country English"], errors="ignore")
+        st.sidebar.download_button(
+            "Download filtered data (CSV)",
+            data=export_data.to_csv(index=False).encode("utf-8"),
+            file_name="apl_logistics_filtered.csv",
+            mime="text/csv",
+            width="stretch",
+            icon=":material/download:",
+        )
     else:
-        st.sidebar.caption("Filtered-data export requires an Analyst or Admin role.")
+        st.sidebar.caption("Select the checkbox to prepare a CSV download.")
     return filtered, has_active_filter
 
 
@@ -521,7 +516,7 @@ def render_recommendations(data: pd.DataFrame) -> None:
 def render_delay_prediction(data: pd.DataFrame) -> None:
     st.subheader("Machine-learning delay prediction")
     st.caption("Historical risk estimate using only fields available before delivery. It supports prioritization; it is not a guarantee of a future outcome.")
-    if not st.checkbox("Load delay prediction model", value=False, help="The model is loaded only when needed so login and filtering stay fast."):
+    if not st.checkbox("Load delay prediction model", value=False, help="The model is loaded only when needed so filtering stays fast."):
         st.info("Select 'Load delay prediction model' when you want to estimate delay risk.")
         return
     model = load_delay_model(str(DATA_PATH))
@@ -576,33 +571,8 @@ def render_route_simulator(data: pd.DataFrame) -> None:
         st.dataframe(plan, width="stretch", hide_index=True)
 
 
-def render_live_data_api() -> None:
-    st.subheader("Live database and API")
-    status = database_status(DATABASE_PATH)
-    left, right = st.columns(2)
-    with left:
-        st.metric("SQLite live-data rows", f"{int(status['rows']):,}" if status["ready"] else "Not initialized")
-    with right:
-        st.metric("API status", "Ready when uvicorn is running")
-    st.code("python -m uvicorn api:app --reload", language="powershell")
-    st.caption("Available endpoints: GET /health, GET /summary, and GET /shipments?limit=100. The local SQLite database is refreshed from the prepared CSV by an Admin.")
-    if st.button("Refresh local database from prepared CSV", width="stretch", icon=":material/database:"):
-        rows = initialize_database(DATABASE_PATH, DATA_PATH)
-        st.success(f"Local SQLite database refreshed with {rows:,} shipments.")
-
-
-def render_user_access() -> None:
-    role = current_role()
-    st.sidebar.divider()
-    st.sidebar.caption(f"Signed in as **{role}**")
-    st.sidebar.caption("Viewer: overview. Analyst: prediction and simulator. Admin: database refresh.")
-    st.sidebar.button("Sign out", on_click=logout, width="stretch", icon=":material/logout:")
-
-
 def main() -> None:
     apply_signal_flow_style()
-    role = require_login()
-    render_user_access()
     st.markdown('<div class="signal-kicker">Signal &amp; Flow · operational analytics</div>', unsafe_allow_html=True)
     st.title("APL Logistics: Delivery Performance")
     st.markdown(
@@ -647,14 +617,10 @@ def main() -> None:
     render_key_insights(data)
     st.divider()
     render_recommendations(data)
-    if has_role("Analyst", "Admin"):
-        st.divider()
-        render_delay_prediction(data)
-        st.divider()
-        render_route_simulator(data)
-    if has_role("Admin"):
-        st.divider()
-        render_live_data_api()
+    st.divider()
+    render_delay_prediction(data)
+    st.divider()
+    render_route_simulator(data)
 
 
 if __name__ == "__main__":

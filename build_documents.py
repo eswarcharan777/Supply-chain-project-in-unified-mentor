@@ -158,7 +158,8 @@ def write_research_paper() -> Path:
         "The analysis compares actual shipping duration with scheduled duration, classifies deliveries as early, on time, or delayed, and evaluates performance by shipping mode, region, market, country, and customer segment. "
         "The dataset shows that 57.28 percent of shipments were delayed according to the calculated delivery gap, while 42.72 percent were on time or early. "
         "The main operational concern is the First Class shipping mode, which was delayed for every recorded shipment. "
-        "The resulting Streamlit dashboard gives stakeholders a reusable view of delay exposure and delivery performance rather than a one-time spreadsheet analysis."
+        "The resulting Streamlit dashboard gives stakeholders a reusable view of delay exposure and delivery performance rather than a one-time spreadsheet analysis. "
+        "It includes a dedicated customer-segment comparison and native System, Light, and Dark appearance options for accessible use across working environments."
     )
     keywords = document.add_paragraph()
     keywords.add_run("Keywords: ").bold = True
@@ -231,7 +232,7 @@ def write_research_paper() -> Path:
 
     add_heading(document, "6 Dashboard Implementation")
     document.add_paragraph(
-        "The solution is implemented as a Streamlit dashboard using Python, Pandas, Altair, and PyDeck. Users can filter by shipping mode, market, order region, country, and customer segment. The dashboard includes KPI cards, delivery classification, delay-gap distribution, shipping-mode comparison, regional diagnostics, a geographic delay-risk map, a regional priority matrix, downloadable filtered data, and dynamic recommendations.")
+        "The solution is implemented as a Streamlit dashboard using Python, Pandas, Altair, and PyDeck. Users can filter by shipping mode, market, order region, country, and customer segment. The dashboard includes KPI cards, delivery classification, delay-gap distribution, shipping-mode comparison, a dedicated customer-segment impact comparison, regional diagnostics, a geographic delay-risk map, a regional priority matrix, downloadable filtered data, and dynamic recommendations. The native top-right Streamlit menu provides System, Light, and Dark appearance choices.")
     document.add_paragraph(
         "The upgraded solution also includes a Logistic Regression delay-risk model. It uses scheduled shipping days, shipping mode, market, region, customer segment, category, discount rate, product price, and quantity; it deliberately excludes actual shipping days and final delivery status to avoid target leakage. On a held-out historical test set, the model achieved 69.8 percent accuracy and a ROC-AUC score of 0.740. The prediction is presented as a prioritization aid, not an automated decision or a guarantee of a future outcome.")
     document.add_paragraph(
@@ -252,7 +253,7 @@ def write_research_paper() -> Path:
 
     add_heading(document, "9 Conclusion")
     document.add_paragraph(
-        "This project converts a large shipment dataset into an operational decision tool. It establishes a verified baseline for delivery performance, identifies significant shipping-mode risk, and gives stakeholders a direct way to explore geographic and customer-related delay patterns. It now combines diagnostic analytics with a measured historical delay-risk model, public dashboard access, a local live-data API, and a clearly scoped route-planning simulator.")
+        "This project converts a large shipment dataset into an operational decision tool. It establishes a verified baseline for delivery performance, identifies significant shipping-mode risk, and gives stakeholders a direct way to explore geographic and customer-segment delay patterns. It now combines diagnostic analytics with a measured historical delay-risk model, public dashboard access, a local live-data API, a clearly scoped route-planning simulator, and accessible System, Light, and Dark appearance choices.")
     path = OUTPUT_DIR / "APL_Logistics_Research_Paper.docx"
     document.save(path)
     return path
@@ -267,7 +268,7 @@ def write_executive_summary() -> Path:
         "Stakeholder briefing on historical delivery performance",
     )
     document.add_paragraph(
-        "The delivery-performance dashboard shows that delay exposure is material and concentrated in specific shipping modes. The immediate priority is to review service promises and operating conditions for First Class and Second Class shipments. The upgraded dashboard also provides historical delay-risk estimates, local live-data API support, public dashboard access, and a route-planning simulator for operational exploration.")
+        "The delivery-performance dashboard shows that delay exposure is material and concentrated in specific shipping modes. The immediate priority is to review service promises and operating conditions for First Class and Second Class shipments. The upgraded dashboard also provides a dedicated customer-segment comparison, historical delay-risk estimates, local live-data API support, public dashboard access, System, Light, and Dark appearance choices, and a route-planning simulator for operational exploration.")
 
     add_heading(document, "What the analysis found")
     add_table(document, ["Headline measure", "Result", "What it means"], [
@@ -295,7 +296,7 @@ def write_executive_summary() -> Path:
 
     add_heading(document, "What stakeholders can use now")
     document.add_paragraph(
-        "The Streamlit dashboard is ready for local use. It provides KPI cards, delay distributions, shipping-mode comparison, regional and geographic risk views, a priority matrix, filter controls, a filtered-data download, and a machine-learning delay-risk estimate. The model achieved 69.8 percent validation accuracy and 0.740 ROC-AUC on historical held-out data. It supports prioritization, not automatic decisions or a guarantee of future delivery outcomes.")
+        "The Streamlit dashboard is ready for public use. It provides KPI cards, delay distributions, shipping-mode comparison, a dedicated customer-segment impact comparison, regional and geographic risk views, a priority matrix, filter controls, a filtered-data download, and a machine-learning delay-risk estimate. The native top-right menu lets users select System, Light, or Dark appearance. The model achieved 69.8 percent validation accuracy and 0.740 ROC-AUC on historical held-out data. It supports prioritization, not automatic decisions or a guarantee of future delivery outcomes.")
     add_bullets(document, [
         "All visitors can use dashboard filters, review operational metrics, export filtered data, estimate historical delay risk, and use the route-planning simulator.",
         "The route-planning feature is a customer-coordinate simulator, not a real road, traffic, or carrier-cost optimizer.",

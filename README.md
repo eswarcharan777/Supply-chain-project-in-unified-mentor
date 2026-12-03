@@ -105,7 +105,7 @@ streamlit run app.py
 
 ## Dashboard access
 
-The deployed dashboard opens directly for users. All dashboard filters, analytics, CSV export, historical delay-risk estimation, and route-planning simulation are available without sign-in.
+The deployed dashboard opens directly for users. All dashboard filters, analytics, CSV export, historical delay-risk estimation, and route-planning simulation are available without sign-in. Users can select System, Light, or Dark appearance from the top-right Streamlit menu.
 
 ## Live database API
 
@@ -132,7 +132,7 @@ The API currently has **no authentication of its own**. Bind it to localhost onl
 
 ## Run verification tests
 
-The test suite validates cleaning rules, KPIs, grouped performance, default dashboard rendering, sidebar filters, the clear-all control, the route-planning simulator, and a narrow real-data filter case.
+The test suite validates cleaning rules, KPIs, grouped performance, default dashboard rendering, sidebar filters, the clear-all control, the customer-segment comparison section, the route-planning simulator, and a narrow real-data filter case.
 
 ```powershell
 & 'C:\Users\ASUS\AppData\Local\Programs\Python\Python313\python.exe' -m unittest discover -s tests -v
@@ -143,6 +143,7 @@ The test suite validates cleaning rules, KPIs, grouped performance, default dash
 - 180,519 valid analysis rows are retained from the supplied CSV.
 - Delivery performance is calculated from actual minus scheduled shipping days.
 - Dashboard filters, default rendering, and a shipping-mode filter state are covered by automated Streamlit render tests.
+- The dedicated customer-segment impact comparison is rendered and verified by the dashboard test suite.
 - The clear-all-filters control is exercised by clicking the control by label, not by button index, because button positions shift as panels render.
 - The route-planning simulator is covered by render and unit tests, including the case where the dashboard's column set omits `Order City`.
 - `Late_delivery_risk` is displayed separately from the calculated delay rate because their definitions differ in the source data.

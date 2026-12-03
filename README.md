@@ -11,6 +11,7 @@ Convert raw global supply-chain shipment records into operational decisions. The
 - Delivery-performance KPI overview
 - Delivery delay-gap and source-risk analysis
 - Shipping-mode comparison
+- Customer-segment impact comparison
 - Regional, market, and country risk diagnostics
 - Geographic delay-risk map
 - Regional volume-versus-risk priority matrix

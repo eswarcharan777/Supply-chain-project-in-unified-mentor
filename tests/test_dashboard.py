@@ -33,6 +33,7 @@ class DashboardRenderTests(unittest.TestCase):
         self.assertFalse(app.exception)
         self.assertEqual(app.metric[0].value, "27,814")
         self.assertEqual(app.metric[2].value, "100.00%")
+        self.assertIn("Customer segment impact analysis", [heading.value for heading in app.subheader])
         # Target the control by label: button indexes shift as panels are
         # rendered, so a positional click can hit an unrelated button.
         clear_button = next(button for button in app.button if button.label == "Clear all filters")

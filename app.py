@@ -263,6 +263,48 @@ def render_shipping_mode(data: pd.DataFrame) -> None:
     st.dataframe(summary, width="stretch", hide_index=True)
 
 
+def render_customer_segment_impact(data: pd.DataFrame) -> None:
+    """Compare delivery outcomes across the customer segments in scope."""
+    st.subheader("Customer segment impact analysis")
+    st.caption(
+        "Compare calculated delay performance across the customer segments in the current filtered selection. "
+        "Rates use actual shipping days minus scheduled shipping days."
+    )
+    summary = performance_by(data, "Customer Segment")
+    summary["risk_band"] = pd.cut(
+        summary["delayed_delivery_rate"],
+        bins=[-0.01, 40, 60, 100],
+        labels=["Lower risk", "Moderate risk", "High risk"],
+    ).astype(str)
+    chart = (
+        alt.Chart(summary)
+        .mark_bar(cornerRadiusTopRight=5, cornerRadiusBottomRight=5)
+        .encode(
+            y=alt.Y("Customer Segment:N", sort="-x", title=None),
+            x=alt.X("delayed_delivery_rate:Q", title="Calculated delayed-delivery rate (%)"),
+            color=alt.Color(
+                "risk_band:N",
+                scale=alt.Scale(
+                    domain=["Lower risk", "Moderate risk", "High risk"],
+                    range=["#22C55E", "#F59E0B", "#EF4444"],
+                ),
+                title="Delay-risk band",
+            ),
+            tooltip=[
+                "Customer Segment:N",
+                "risk_band:N",
+                alt.Tooltip("shipments:Q", format=","),
+                alt.Tooltip("delayed_delivery_rate:Q", title="Calculated delayed rate (%)", format=".2f"),
+                alt.Tooltip("on_time_delivery_rate:Q", title="On-time or early (%)", format=".2f"),
+                alt.Tooltip("average_delay_days:Q", title="Average delay gap (days)", format=".2f"),
+            ],
+        )
+        .properties(title="Calculated delay rate by customer segment")
+    )
+    st.altair_chart(chart, width="stretch")
+    st.dataframe(summary, width="stretch", hide_index=True)
+
+
 def render_regional_analysis(data: pd.DataFrame) -> None:
     st.subheader("Regional and market diagnostics")
     grouping = st.radio("Analyze by", ["Order Region", "Market", "Order Country English"], horizontal=True)
@@ -506,6 +548,8 @@ def main() -> None:
     render_delay_risk(data)
     st.divider()
     render_shipping_mode(data)
+    st.divider()
+    render_customer_segment_impact(data)
     st.divider()
     render_regional_analysis(data)
     st.divider()

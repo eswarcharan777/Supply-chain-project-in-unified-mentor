@@ -1,9 +1,4 @@
 [theme]
-base = "dark"
-primaryColor = "#4F7CFF"
-backgroundColor = "#0B1020"
-secondaryBackgroundColor = "#121A2D"
-textColor = "#F4F7FF"
 font = "sans-serif"
 headingFont = "sans-serif"
 baseFontSize = 15
@@ -14,15 +9,40 @@ baseRadius = "14px"
 buttonRadius = "10px"
 showWidgetBorder = true
 showSidebarBorder = true
+
+[theme.light]
+primaryColor = "#315FD4"
+backgroundColor = "#F6F8FC"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#172033"
+borderColor = "#D7DFEC"
+linkColor = "#315FD4"
+chartCategoricalColors = ["#315FD4", "#7C3AED", "#D9485F", "#0F9E8A", "#C77900", "#64748B"]
+chartSequentialColors = ["#F3F6FF", "#DCE7FF", "#C3D5FF", "#9DBBFF", "#779EFF", "#527FEA", "#315FD4", "#234AA9", "#1B3983", "#152D66"]
+
+[theme.dark]
+primaryColor = "#4F7CFF"
+backgroundColor = "#0B1020"
+secondaryBackgroundColor = "#121A2D"
+textColor = "#F4F7FF"
 borderColor = "#26324C"
 linkColor = "#7AA2FF"
 chartCategoricalColors = ["#4F7CFF", "#8B5CF6", "#FF6B7A", "#2DD4BF", "#F59E0B", "#94A3B8"]
 chartSequentialColors = ["#E8EEFF", "#CDD9FF", "#ADC0FF", "#8AA4FF", "#6D8BFF", "#4F7CFF", "#3D64D6", "#304FAA", "#263D83", "#1E315F"]
 
-[theme.sidebar]
+[theme.light.sidebar]
+backgroundColor = "#EEF2F8"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#172033"
+borderColor = "#D7DFEC"
+primaryColor = "#315FD4"
+linkColor = "#315FD4"
+
+[theme.dark.sidebar]
 backgroundColor = "#0D1426"
 secondaryBackgroundColor = "#151F36"
 textColor = "#F4F7FF"
 borderColor = "#26324C"
 primaryColor = "#4F7CFF"
+linkColor = "#7AA2FF"
 

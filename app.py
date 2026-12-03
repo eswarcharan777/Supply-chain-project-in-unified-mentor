@@ -23,8 +23,71 @@ st.set_page_config(
 )
 
 
-def apply_signal_flow_style() -> None:
-    """Apply the reversible Signal & Flow visual layer without changing data logic."""
+APPEARANCE_KEY = "dashboard_appearance"
+
+
+def render_appearance_control() -> str:
+    """Render a persistent, accessible appearance selector in the sidebar."""
+    st.sidebar.caption("Appearance")
+    return st.sidebar.segmented_control(
+        "Dashboard appearance",
+        options=["Dark", "Light"],
+        default="Dark",
+        required=True,
+        key=APPEARANCE_KEY,
+        width="stretch",
+        help="Choose the color appearance that is most comfortable for your environment.",
+    )
+
+
+def appearance_tokens(appearance: str) -> dict[str, str]:
+    """Return one consistent palette for the page, widgets, and charts."""
+    if appearance == "Light":
+        return {
+            "background": "#F6F8FC",
+            "sidebar": "#EEF2F8",
+            "surface": "#FFFFFF",
+            "surface_alt": "#F8FAFD",
+            "text": "#172033",
+            "muted": "#52617A",
+            "border": "#D7DFEC",
+            "accent": "#315FD4",
+            "accent_soft": "#DDE7FF",
+            "header_start": "#EAF0FF",
+            "header_end": "#F9FBFF",
+            "shadow": "rgba(32, 55, 104, 0.12)",
+            "map_style": "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json",
+            "tooltip_bg": "#172033",
+            "tooltip_text": "#FFFFFF",
+        }
+    return {
+        "background": "#0B1020",
+        "sidebar": "#0D1426",
+        "surface": "#121A2D",
+        "surface_alt": "#1B2846",
+        "text": "#F4F7FF",
+        "muted": "#B8C4E0",
+        "border": "#26324C",
+        "accent": "#4F7CFF",
+        "accent_soft": "#1F3158",
+        "header_start": "#1F3158",
+        "header_end": "#121A2D",
+        "shadow": "rgba(0, 0, 0, 0.22)",
+        "map_style": "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json",
+        "tooltip_bg": "#111827",
+        "tooltip_text": "#FFFFFF",
+    }
+
+
+def apply_signal_flow_style(appearance: str) -> None:
+    """Apply the selected Signal & Flow appearance without changing data logic."""
+    palette = appearance_tokens(appearance)
+    css_variables = "\n".join(
+        f"--signal-{name.replace('_', '-')}: {value};"
+        for name, value in palette.items()
+        if name not in {"map_style", "tooltip_bg", "tooltip_text"}
+    )
+    st.markdown("<style>:root {" + css_variables + "}</style>", unsafe_allow_html=True)
     st.markdown(
         """
         <style>
@@ -38,19 +101,31 @@ def apply_signal_flow_style() -> None:
         }
         [data-testid="stAppViewContainer"] {
             background:
-                radial-gradient(circle at 72% -8%, rgba(79, 124, 255, 0.16), transparent 28rem),
-                radial-gradient(circle at 100% 24%, rgba(139, 92, 246, 0.10), transparent 24rem),
-                #0B1020;
+                radial-gradient(circle at 72% -8%, var(--signal-accent-soft), transparent 28rem),
+                radial-gradient(circle at 100% 24%, rgba(139, 92, 246, 0.08), transparent 24rem),
+                var(--signal-background);
+            color: var(--signal-text);
         }
-        [data-testid="stSidebar"] { background: #0D1426; }
+        [data-testid="stSidebar"] { background: var(--signal-sidebar); }
+        [data-testid="stSidebar"] *, [data-testid="stAppViewContainer"] * { border-color: var(--signal-border); }
+        [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p,
+        [data-testid="stAppViewContainer"] [data-testid="stCaptionContainer"] { color: var(--signal-muted); }
         [data-testid="stSidebar"] [data-testid="stVerticalBlock"] > div { animation: signal-rise 360ms ease both; }
+        [data-baseweb="select"] > div,
+        [data-testid="stTextInput"] input,
+        [data-testid="stNumberInput"] input,
+        [data-testid="stMultiSelect"] [data-baseweb="select"] > div {
+            background-color: var(--signal-surface) !important;
+            color: var(--signal-text) !important;
+        }
+        [data-baseweb="select"] * { color: var(--signal-text); }
         [data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] > div {
             animation: signal-rise 420ms ease both;
         }
         [data-testid="stMetric"] {
-            background: linear-gradient(145deg, rgba(27, 40, 70, 0.92), rgba(18, 26, 45, 0.92));
-            border: 1px solid #2C3B5E;
-            border-top: 2px solid #4F7CFF;
+            background: linear-gradient(145deg, var(--signal-surface-alt), var(--signal-surface));
+            border: 1px solid var(--signal-border);
+            border-top: 2px solid var(--signal-accent);
             border-radius: 14px;
             padding: 1rem;
             min-height: 128px;
@@ -58,11 +133,11 @@ def apply_signal_flow_style() -> None:
         }
         [data-testid="stMetric"]:hover {
             transform: translateY(-3px);
-            border-color: #668CFF;
-            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.22);
+            border-color: var(--signal-accent);
+            box-shadow: 0 14px 30px var(--signal-shadow);
         }
         [data-testid="stMetricValue"] { letter-spacing: -0.035em; }
-        [data-testid="stMetricLabel"] { color: #B8C4E0; font-weight: 600; }
+        [data-testid="stMetricLabel"] { color: var(--signal-muted); font-weight: 600; }
         [data-testid="stButton"] > button,
         [data-testid="stDownloadButton"] > button {
             transition: transform 140ms ease, box-shadow 140ms ease, background 140ms ease;
@@ -70,22 +145,22 @@ def apply_signal_flow_style() -> None:
         [data-testid="stButton"] > button:hover,
         [data-testid="stDownloadButton"] > button:hover {
             transform: translateY(-1px);
-            box-shadow: 0 8px 20px rgba(79, 124, 255, 0.22);
+            box-shadow: 0 8px 20px var(--signal-shadow);
         }
         [data-testid="stButton"] > button[kind="primary"] { animation: signal-pulse 2.8s ease-in-out infinite; }
         [data-testid="stAlert"] { border-radius: 12px; }
-        [data-testid="stStatusWidget"], [data-testid="stSpinner"] { color: #9CB6FF; }
+        [data-testid="stStatusWidget"], [data-testid="stSpinner"] { color: var(--signal-accent); }
         [data-testid="stDataFrame"], [data-testid="stPydeckChart"] {
-            border: 1px solid #26324C;
+            border: 1px solid var(--signal-border);
             border-radius: 14px;
             overflow: hidden;
-            background: rgba(18, 26, 45, 0.52);
+            background: var(--signal-surface);
         }
         [data-testid="stVegaLiteChart"] {
-            border: 1px solid #26324C;
+            border: 1px solid var(--signal-border);
             border-radius: 14px;
             overflow: visible;
-            background: rgba(18, 26, 45, 0.52);
+            background: var(--signal-surface);
             padding: 0.7rem 0.85rem 0.45rem;
             box-sizing: border-box;
         }
@@ -95,7 +170,7 @@ def apply_signal_flow_style() -> None:
             margin-bottom: 0.1rem;
         }
         .signal-kicker {
-            color: #9CB6FF;
+            color: var(--signal-accent);
             font-size: 0.76rem;
             font-weight: 700;
             letter-spacing: 0.13em;
@@ -109,11 +184,11 @@ def apply_signal_flow_style() -> None:
             gap: 1rem;
             margin: 0.35rem 0 1.5rem;
             padding: 1.15rem 1.25rem;
-            border: 1px solid rgba(79, 124, 255, 0.28);
+            border: 1px solid var(--signal-border);
             border-radius: 16px;
-            background: linear-gradient(105deg, rgba(31, 49, 88, 0.72), rgba(18, 26, 45, 0.45));
+            background: linear-gradient(105deg, var(--signal-header-start), var(--signal-header-end));
         }
-        .signal-header p { margin: 0.25rem 0 0; color: #B8C4E0; }
+        .signal-header p { margin: 0.25rem 0 0; color: var(--signal-muted); }
         @media (max-width: 900px) {
             .signal-header { align-items: flex-start; flex-direction: column; }
             [data-testid="stMetric"] { min-height: 104px; }
@@ -126,6 +201,24 @@ def apply_signal_flow_style() -> None:
         </style>
         """,
         unsafe_allow_html=True,
+    )
+
+
+def apply_chart_appearance(chart: alt.Chart) -> alt.Chart:
+    """Keep Altair text, axes, and legends readable in both appearances."""
+    palette = appearance_tokens(st.session_state.get(APPEARANCE_KEY, "Dark"))
+    return (
+        chart.configure(background="transparent")
+        .configure_view(stroke=None, fill="transparent")
+        .configure_axis(
+            labelColor=palette["text"],
+            titleColor=palette["text"],
+            domainColor=palette["border"],
+            tickColor=palette["border"],
+            gridColor=palette["border"],
+        )
+        .configure_legend(labelColor=palette["text"], titleColor=palette["text"])
+        .configure_title(color=palette["text"], fontSize=16, fontWeight=600)
     )
 
 DATA_PATH = Path("data/processed/cleaned_logistics.csv")
@@ -270,7 +363,7 @@ def render_overview(data: pd.DataFrame) -> None:
                 padding={"left": 8, "right": 26, "top": 16, "bottom": 8},
             )
         )
-        st.altair_chart(category_chart, width="stretch")
+        st.altair_chart(apply_chart_appearance(category_chart), width="stretch")
     with right:
         status_counts = data["Delivery Status"].value_counts().rename_axis("Delivery Status").reset_index(name="shipments")
         status_chart = (
@@ -286,7 +379,7 @@ def render_overview(data: pd.DataFrame) -> None:
                 padding={"left": 8, "right": 20, "top": 16, "bottom": 8},
             )
         )
-        st.altair_chart(status_chart, width="stretch")
+        st.altair_chart(apply_chart_appearance(status_chart), width="stretch")
 
 
 def render_delay_risk(data: pd.DataFrame) -> None:
@@ -314,7 +407,7 @@ def render_delay_risk(data: pd.DataFrame) -> None:
             )
             .properties(title="Distribution of delivery delay gaps")
         )
-        st.altair_chart(delay_histogram, width="stretch")
+        st.altair_chart(apply_chart_appearance(delay_histogram), width="stretch")
     with right:
         risk_counts = data["Late_delivery_risk"].map({0: "No source risk", 1: "Source risk"}).value_counts().rename_axis("risk_status").reset_index(name="shipments")
         risk_chart = (
@@ -328,7 +421,7 @@ def render_delay_risk(data: pd.DataFrame) -> None:
             )
             .properties(title="Source late-delivery-risk flag")
         )
-        st.altair_chart(risk_chart, width="stretch")
+        st.altair_chart(apply_chart_appearance(risk_chart), width="stretch")
 
 
 def render_shipping_mode(data: pd.DataFrame) -> None:
@@ -364,7 +457,7 @@ def render_shipping_mode(data: pd.DataFrame) -> None:
         )
         .properties(title="Delay rate by shipping mode")
     )
-    st.altair_chart(chart, width="stretch")
+    st.altair_chart(apply_chart_appearance(chart), width="stretch")
     st.dataframe(summary, width="stretch", hide_index=True)
 
 
@@ -389,7 +482,7 @@ def render_regional_analysis(data: pd.DataFrame) -> None:
         )
         .properties(title=f"Top 20 delay-risk locations: {grouping}")
     )
-    st.altair_chart(chart, width="stretch")
+    st.altair_chart(apply_chart_appearance(chart), width="stretch")
     st.dataframe(display_summary, width="stretch", hide_index=True)
 
 
@@ -414,7 +507,7 @@ def render_priority_matrix(data: pd.DataFrame) -> None:
         )
         .properties(title="Volume versus delay-risk prioritization")
     )
-    st.altair_chart(chart, width="stretch")
+    st.altair_chart(apply_chart_appearance(chart), width="stretch")
 
 
 def render_geographic_risk_map(data: pd.DataFrame) -> None:
@@ -461,11 +554,20 @@ def render_geographic_risk_map(data: pd.DataFrame) -> None:
         pickable=True,
         opacity=0.75,
     )
+    palette = appearance_tokens(st.session_state.get(APPEARANCE_KEY, "Dark"))
     tooltip = {
         "html": "<b>{Order Country English}</b><br/>Shipments: {shipments}<br/>Delayed rate: {delayed_rate_pct}%<br/>Average delay: {average_delay_days} days",
-        "style": {"backgroundColor": "#111827", "color": "white"},
+        "style": {"backgroundColor": palette["tooltip_bg"], "color": palette["tooltip_text"]},
     }
-    st.pydeck_chart(pdk.Deck(layers=[layer], initial_view_state=view_state, tooltip=tooltip), width="stretch")
+    st.pydeck_chart(
+        pdk.Deck(
+            layers=[layer],
+            initial_view_state=view_state,
+            tooltip=tooltip,
+            map_style=palette["map_style"],
+        ),
+        width="stretch",
+    )
 
 
 def render_key_insights(data: pd.DataFrame) -> None:
@@ -572,7 +674,8 @@ def render_route_simulator(data: pd.DataFrame) -> None:
 
 
 def main() -> None:
-    apply_signal_flow_style()
+    appearance = render_appearance_control()
+    apply_signal_flow_style(appearance)
     st.markdown('<div class="signal-kicker">Signal &amp; Flow · operational analytics</div>', unsafe_allow_html=True)
     st.title("APL Logistics: Delivery Performance")
     st.markdown(
